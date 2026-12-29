@@ -1,0 +1,22 @@
+/* Muebles Botti: interacciones propias */
+(()=>{const{S,$,$$,by,pesos,esc,wa}=F;
+const im=F.img,cuo=p=>'6 cuotas de '+pesos(p/6),con=p=>pesos(p*.8)+' de contado';
+let modo='c';try{modo=localStorage.getItem('botti.pago')||'c'}catch(e){}
+const pinta=()=>{$$('[data-pc]').forEach(s=>s.textContent=modo==='e'?con(+s.dataset.pc):cuo(+s.dataset.pc));$$('[data-pg] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===modo))};
+$$('[data-pg]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;modo=b.dataset.m;try{localStorage.setItem('botti.pago',modo)}catch(x){}pinta()});pinta();
+// Con qué se amuebla cada ambiente, en orden de importancia
+const VA={Living:['sillon-de-tres-cuerpos','rack-de-tv','mesas-ratonas-nordicas','biblioteca-escalera','espejo-redondo','carrito-auxiliar','estanteria-industrial','mesa-ratona-elevable'],Comedor:['mesa-nordica','vajillero-con-luz','espejo-redondo','carrito-auxiliar','biblioteca-escalera','estanteria-industrial'],Dormitorio:['cama-con-cajones','placar-de-dos-puertas','chiffonier','zapatero','espejo-redondo','mesa-de-manicura','comoda']};
+const cm=$('#cm');if(cm){let sel=[];const g=$('#cg');const arma=()=>{const max=+cm.value,a=F.val($('#ca')),l=VA[a].map(by);let r=max;sel=[];for(const i of l)if(i.p/6<=r){sel.push(i);r-=i.p/6}
+  const fal=l.filter(i=>!sel.includes(i)).sort((x,y)=>x.p-y.p)[0];$('#cn').textContent=pesos(max);
+  const ids=sel.map(i=>i.id);$$('a',g).forEach(x=>{if(!ids.includes(x.dataset.i))x.remove()});sel.forEach((i,j)=>{let x=$(`[data-i="${i.id}"]`,g);if(!x){x=document.createElement('a');x.dataset.i=i.id;x.href=F.url(i.id);x.className='nu';x.innerHTML=`<img src="${im(i.i)}" alt=""><b>${esc(i.n)}</b><span>${pesos(i.p/6)}</span>`}if(g.children[j]!==x)g.insertBefore(x,g.children[j]||null)});g.dataset.n=sel.length;
+  const t=sel.reduce((s,i)=>s+i.p,0),dif=fal?Math.ceil((fal.p/6-r)/1000)*1000:0;$('#cs').innerHTML=(sel.length?`<b>${pesos(t/6)} por mes</b>, o ${pesos(t*.8)} de contado.`:'Con esa cuota todavía no entra ningún mueble de este ambiente.')+(fal?` Con ${pesos(dif)} más por mes sumás ${esc(fal.n[0].toLowerCase()+fal.n.slice(1))}.`:' Está completo.');$('#cb').hidden=!sel.length};
+ F.rango(cm,arma);$('#ca').addEventListener('elige',()=>{g.innerHTML='';arma()});$('#cb').onclick=()=>{sel.forEach(i=>{if(!F.ped.some(x=>x.id===i.id))F.sumar(i.id)});location.href='mi-casa.html'}}
+const gr=$('#gr');if(gr)$$('.mi button').forEach(b=>b.onclick=()=>{gr.src=im(b.dataset.k);$$('.mi button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const ml=$('#ml');if(ml){const u=()=>{const p=F.ped,t=F.total(),v=F.val($('#mp')),no=$('#mn').value.trim();$('.vac').hidden=!!p.length;$('.mia aside').hidden=!p.length;const cs=[...new Set(p.map(x=>by(x.id).c))];
+  ml.innerHTML=cs.map(c=>`<section><h2>${esc(c)}</h2><ul>${p.filter(x=>by(x.id).c===c).map(x=>{const i=by(x.id);return`<li><a href="${F.url(i.id)}"><img src="${im(i.i)}" alt=""></a><div><a href="${F.url(i.id)}">${esc(i.n)}</a><p>${v==='Contado'?con(i.p*x.q):cuo(i.p*x.q)}</p><div class="ct"><button type="button" data-menos="${i.id}|" aria-label="Uno menos">−</button><span>${x.q}</span><button type="button" data-mas="${i.id}|" aria-label="Uno más">+</button></div></div></li>`}).join('')}</ul></section>`).join('');
+  $('.q').textContent=v==='Contado'?'De contado':v==='6 cuotas'?'Son 6 cuotas de':'Precio de lista';$('#mt').textContent=v==='Contado'?pesos(t*.8):v==='6 cuotas'?pesos(t/6):pesos(t);$('#mc').textContent=v==='Contado'?`Ahorrás ${pesos(t*.2)}.`:v==='6 cuotas'?`Sin interés. De contado serían ${pesos(t*.8)}.`:'Te pasamos cuánto queda en 9, 12 y 18.';
+  $('#mw').href=wa(`Hola Muebles Botti! Quiero presupuesto por esto:\n${p.map(x=>`• ${x.q>1?x.q+' x ':''}${by(x.id).n}`).join('\n')}\n\nPago: ${v==='6 cuotas'?'6 cuotas de '+pesos(t/6):v==='Contado'?'contado, '+pesos(t*.8):'9, 12 o 18 cuotas'}\nEntrega: ${F.val($('#me')).toLowerCase()}${no?'\nSoy '+no:''}`)};
+ F.cambio(u);$('#mp').addEventListener('elige',u);$('#me').addEventListener('elige',u);$('#mn').oninput=u}
+const ab=$('#ab');if(ab){const d=new Date(),w=d.getDay(),m=d.getHours()*60+d.getMinutes(),T=w===0?[]:w===6?[[540,720]]:[[540,720],[990,1200]],a=T.find(([x,y])=>m>=x&&m<y),s=T.find(([x])=>m<x),hh=n=>(n/60|0)+(n%60?':'+n%60:'');$$('#hs>div').forEach(x=>x.classList.toggle('hoy',x.dataset.d.split(',').includes(String(w))));ab.textContent=a?`Ahora está abierto, hasta las ${hh(a[1])}.`:s?`Hoy abre a las ${hh(s[0])}.`:w>4?'Abre el lunes a las 9.':'Abre mañana a las 9.'}
+
+})();

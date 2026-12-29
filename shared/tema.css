@@ -1,0 +1,9 @@
+/* Muebles Botti: colores y letras. Cambiá acá y cambia toda la web */
+:root{
+  --paper:#FFFFFF; --paper2:#F3EDE6; --field:#FFFFFF;
+  --ink:#241614; --soft:#4A3835; --muted:#6C5854;
+  --line:#E2D7CD; --edge:#9A857E;
+  --accent:#96000A; --accent2:#730007; --on:#FFFFFF; --accent-t:#96000A;
+  --disp:'Marcellus',Georgia,serif; --sans:'Albert Sans',system-ui,sans-serif;
+  --dw:400; --ds:1.02; --ds3:1.02; --ls:-.01em; --r:0px; --rb:0px;
+}
